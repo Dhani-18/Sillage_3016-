@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Footer identitas hitam di semua halaman, seperti referensi ResepKu.
+import '../theme/app_theme.dart';
+
+/// Footer identitas navy di semua halaman, mengikuti pola ResepKu.
 class IdentityFooter extends StatelessWidget {
   const IdentityFooter({super.key});
 
@@ -8,7 +10,7 @@ class IdentityFooter extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: Colors.black,
+      color: AppTheme.navyDark,
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
       child: const Text(
         '2411533016 • Abdullah Al Ramadhani',
