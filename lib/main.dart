@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'theme/app_theme.dart';
+import 'widgets/identity_footer.dart';
+import 'widgets/sillage_logo.dart';
+
 void main() {
   runApp(const SillageApp());
 }
@@ -13,9 +17,24 @@ class SillageApp extends StatelessWidget {
     return MaterialApp(
       title: 'Sillage 3016',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Sillage 3016')),
-        body: const Center(child: Text('Katalog parfum Sillage')),
+      theme: AppTheme.light(),
+      home: const Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SillageLogo(size: 96),
+              SizedBox(height: 16),
+              Text(
+                'Sillage',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+              ),
+              SizedBox(height: 4),
+              Text('Katalog parfum'),
+            ],
+          ),
+        ),
+        bottomNavigationBar: IdentityFooter(),
       ),
     );
   }
