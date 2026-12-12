@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import '../widgets/identity_footer.dart';
 import '../widgets/sillage_logo.dart';
+import 'katalog_page.dart';
 import 'register_page.dart';
 
 /// Halaman masuk Sillage, mengikuti pola referensi ResepKu:
@@ -42,10 +43,10 @@ class _LoginPageState extends State<LoginPage> {
 
   void _onLogin() {
     if (!_formKey.currentState!.validate()) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Login Firebase akan dihubungkan pada tahap berikutnya'),
-      ),
+    // Autentikasi Firebase menyusul; untuk tahap katalog ini, form yang
+    // valid langsung membuka katalog parfum.
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(builder: (_) => const KatalogPage()),
     );
   }
 

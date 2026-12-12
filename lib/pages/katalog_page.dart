@@ -1,0 +1,346 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../models/parfum.dart';
+import '../providers/katalog_provider.dart';
+import '../theme/app_theme.dart';
+import '../widgets/identity_footer.dart';
+import '../widgets/parfum_image.dart';
+import '../widgets/sillage_logo.dart';
+
+/// Halaman katalog parfum mengikuti struktur ResepKu: app bar berisi
+/// logo + cari + toggle grid/list + favorit + pengaturan, daftar item
+/// foto network + nama + brand • konsentrasi • rating + ikon hati,
+/// tombol melayang "+", dan footer identitas navy.
+class KatalogPage extends StatefulWidget {
+  const KatalogPage({super.key});
+
+  @override
+  State<KatalogPage> createState() => _KatalogPageState();
+}
+
+class _KatalogPageState extends State<KatalogPage> {
+  bool _searchOpen = false;
+  final _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<KatalogProvider>().muat();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _comingSoon(String fitur) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$fitur menyusul pada tahap berikutnya')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final katalog = context.watch<KatalogProvider>();
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: const Padding(
+          padding: EdgeInsets.only(left: 12),
+          child: Center(child: SillageLogo(size: 36)),
+        ),
+        title: const Text('Katalog Parfum'),
+        actions: [
+          IconButton(
+            tooltip: 'Cari parfum',
+            icon: Icon(
+              _searchOpen ? Icons.close_rounded : Icons.search_rounded,
+            ),
+            onPressed: () {
+              setState(() => _searchOpen = !_searchOpen);
+              if (!_searchOpen) {
+                _searchController.clear();
+                katalog.setQuery('');
+              }
+            },
+          ),
+          IconButton(
+            tooltip: katalog.gridView ? 'Tampilan list' : 'Tampilan grid',
+            icon: Icon(
+              katalog.gridView
+                  ? Icons.view_list_rounded
+                  : Icons.grid_view_rounded,
+            ),
+            onPressed: katalog.toggleTampilan,
+          ),
+          IconButton(
+            tooltip: 'Favorit',
+            icon: Badge(
+              isLabelVisible: katalog.jumlahFavorit > 0,
+              label: Text('${katalog.jumlahFavorit}'),
+              child: const Icon(Icons.favorite_border_rounded),
+            ),
+            onPressed: () => _comingSoon('Halaman favorit'),
+          ),
+          IconButton(
+            tooltip: 'Pengaturan',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => _comingSoon('Halaman pengaturan'),
+          ),
+        ],
+      ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 44),
+        child: FloatingActionButton(
+          tooltip: 'Tambah parfum lokal',
+          onPressed: () => _comingSoon('Form tambah parfum lokal'),
+          child: const Icon(Icons.add_rounded),
+        ),
+      ),
+      body: Column(
+        children: [
+          if (_searchOpen)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: TextField(
+                controller: _searchController,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                decoration: const InputDecoration(
+                  hintText: 'Cari nama atau brand parfum…',
+                  prefixIcon: Icon(Icons.search_rounded),
+                ),
+                onChanged: katalog.setQuery,
+              ),
+            ),
+          Expanded(child: _body(katalog)),
+          const IdentityFooter(),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(KatalogProvider katalog) {
+    switch (katalog.status) {
+      case KatalogStatus.awal:
+      case KatalogStatus.memuat:
+        return const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(color: AppTheme.navy),
+              SizedBox(height: 16),
+              Text(
+                'Memuat katalog parfum…',
+                style: TextStyle(color: AppTheme.muted, fontSize: 13),
+              ),
+            ],
+          ),
+        );
+      case KatalogStatus.gagal:
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.cloud_off_outlined,
+                  size: 48,
+                  color: AppTheme.navySoft,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  katalog.errorMessage ?? 'Katalog gagal dimuat.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppTheme.muted, fontSize: 13),
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => katalog.muat(paksa: true),
+                  child: const Text('Coba Lagi'),
+                ),
+              ],
+            ),
+          ),
+        );
+      case KatalogStatus.siap:
+        final items = katalog.tampil;
+        if (items.isEmpty) {
+          return const Center(
+            child: Text(
+              'Tidak ada parfum yang cocok dengan pencarianmu.',
+              style: TextStyle(color: AppTheme.muted, fontSize: 13),
+            ),
+          );
+        }
+        return RefreshIndicator(
+          color: AppTheme.navy,
+          onRefresh: () => katalog.muat(paksa: true),
+          child: katalog.gridView
+              ? _grid(katalog, items)
+              : _list(katalog, items),
+        );
+    }
+  }
+
+  Widget _list(KatalogProvider katalog, List<Parfum> items) {
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      itemCount: items.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final parfum = items[index];
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: ParfumImage(url: parfum.foto, width: 72, height: 72),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        parfum.nama,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        parfum.ringkasan,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${parfum.hargaFormatted} • ${parfum.ukuranMl} ml',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.navySoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: katalog.isFavorit(parfum)
+                      ? 'Hapus dari favorit'
+                      : 'Tandai favorit',
+                  icon: Icon(
+                    katalog.isFavorit(parfum)
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    color: katalog.isFavorit(parfum)
+                        ? AppTheme.gold
+                        : AppTheme.muted,
+                  ),
+                  onPressed: () => katalog.toggleFavorit(parfum),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _grid(KatalogProvider katalog, List<Parfum> items) {
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.72,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        final parfum = items[index];
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ParfumImage(url: parfum.foto),
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: IconButton(
+                        tooltip: katalog.isFavorit(parfum)
+                            ? 'Hapus dari favorit'
+                            : 'Tandai favorit',
+                        icon: Icon(
+                          katalog.isFavorit(parfum)
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          color: katalog.isFavorit(parfum)
+                              ? AppTheme.gold
+                              : Colors.white,
+                          shadows: const [
+                            Shadow(color: Colors.black45, blurRadius: 6),
+                          ],
+                        ),
+                        onPressed: () => katalog.toggleFavorit(parfum),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      parfum.nama,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      parfum.ringkasan,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
