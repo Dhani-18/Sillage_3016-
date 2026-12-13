@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import '../widgets/identity_footer.dart';
 import '../widgets/parfum_image.dart';
 import '../widgets/sillage_logo.dart';
+import 'detail_parfum_page.dart';
 
 /// Halaman katalog parfum mengikuti struktur ResepKu: app bar berisi
 /// logo + cari + toggle grid/list + favorit + pengaturan, daftar item
@@ -35,6 +36,14 @@ class _KatalogPageState extends State<KatalogPage> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _bukaDetail(Parfum parfum) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DetailParfumPage(parfum: parfum),
+      ),
+    );
   }
 
   void _comingSoon(String fitur) {
@@ -181,9 +190,8 @@ class _KatalogPageState extends State<KatalogPage> {
         return RefreshIndicator(
           color: AppTheme.navy,
           onRefresh: () => katalog.muat(paksa: true),
-          child: katalog.gridView
-              ? _grid(katalog, items)
-              : _list(katalog, items),
+          child:
+              katalog.gridView ? _grid(katalog, items) : _list(katalog, items),
         );
     }
   }
@@ -196,66 +204,74 @@ class _KatalogPageState extends State<KatalogPage> {
       itemBuilder: (context, index) {
         final parfum = items[index];
         return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: ParfumImage(url: parfum.foto, width: 72, height: 72),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        parfum.nama,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        parfum.ringkasan,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppTheme.muted,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${parfum.hargaFormatted} • ${parfum.ukuranMl} ml',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.navySoft,
-                        ),
-                      ),
-                    ],
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _bukaDetail(parfum),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Hero(
+                    tag: DetailParfumPage.heroTag(parfum),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child:
+                          ParfumImage(url: parfum.foto, width: 72, height: 72),
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: katalog.isFavorit(parfum)
-                      ? 'Hapus dari favorit'
-                      : 'Tandai favorit',
-                  icon: Icon(
-                    katalog.isFavorit(parfum)
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: katalog.isFavorit(parfum)
-                        ? AppTheme.gold
-                        : AppTheme.muted,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          parfum.nama,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          parfum.ringkasan,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '${parfum.hargaFormatted} • ${parfum.ukuranMl} ml',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.navySoft,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  onPressed: () => katalog.toggleFavorit(parfum),
-                ),
-              ],
+                  IconButton(
+                    tooltip: katalog.isFavorit(parfum)
+                        ? 'Hapus dari favorit'
+                        : 'Tandai favorit',
+                    icon: Icon(
+                      katalog.isFavorit(parfum)
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      color: katalog.isFavorit(parfum)
+                          ? AppTheme.gold
+                          : AppTheme.muted,
+                    ),
+                    onPressed: () => katalog.toggleFavorit(parfum),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -277,67 +293,73 @@ class _KatalogPageState extends State<KatalogPage> {
         final parfum = items[index];
         return Card(
           clipBehavior: Clip.antiAlias,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ParfumImage(url: parfum.foto),
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: IconButton(
-                        tooltip: katalog.isFavorit(parfum)
-                            ? 'Hapus dari favorit'
-                            : 'Tandai favorit',
-                        icon: Icon(
-                          katalog.isFavorit(parfum)
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          color: katalog.isFavorit(parfum)
-                              ? AppTheme.gold
-                              : Colors.white,
-                          shadows: const [
-                            Shadow(color: Colors.black45, blurRadius: 6),
-                          ],
+          child: InkWell(
+            onTap: () => _bukaDetail(parfum),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Hero(
+                        tag: DetailParfumPage.heroTag(parfum),
+                        child: ParfumImage(url: parfum.foto),
+                      ),
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: IconButton(
+                          tooltip: katalog.isFavorit(parfum)
+                              ? 'Hapus dari favorit'
+                              : 'Tandai favorit',
+                          icon: Icon(
+                            katalog.isFavorit(parfum)
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: katalog.isFavorit(parfum)
+                                ? AppTheme.gold
+                                : Colors.white,
+                            shadows: const [
+                              Shadow(color: Colors.black45, blurRadius: 6),
+                            ],
+                          ),
+                          onPressed: () => katalog.toggleFavorit(parfum),
                         ),
-                        onPressed: () => katalog.toggleFavorit(parfum),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      parfum.nama,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.ink,
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        parfum.nama,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.ink,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      parfum.ringkasan,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.muted,
+                      const SizedBox(height: 3),
+                      Text(
+                        parfum.ringkasan,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.muted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
