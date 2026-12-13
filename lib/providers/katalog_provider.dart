@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/parfum.dart';
@@ -6,8 +8,9 @@ import '../services/parfum_service.dart';
 /// Keadaan muat katalog untuk ditampilkan halaman katalog.
 enum KatalogStatus { awal, memuat, siap, gagal }
 
-/// State katalog parfum (Provider): data dari API, pencarian,
-/// tampilan list/grid, dan tanda favorit.
+/// State katalog parfum (Provider): data dari API, pencarian dengan
+/// debounce, filter kategori aroma dan gender, tampilan list/grid,
+/// dan tanda favorit.
 ///
 /// Favorit di tahap ini masih di memori; penyimpanan permanen
 /// (SQLite) menyusul pada tahap data lokal.
@@ -21,26 +24,54 @@ class KatalogProvider extends ChangeNotifier {
   List<Parfum> _items = const [];
   String? _errorMessage;
   String _query = '';
+  String? _kategoriTerpilih;
+  String? _genderTerpilih;
+  Timer? _debounce;
   bool _gridView = false;
   final Set<int> _favoritIds = <int>{};
 
   KatalogStatus get status => _status;
   String? get errorMessage => _errorMessage;
   String get query => _query;
+  String? get kategoriTerpilih => _kategoriTerpilih;
+  String? get genderTerpilih => _genderTerpilih;
   bool get gridView => _gridView;
+
+  /// Apakah pencarian/filter sedang aktif (untuk keadaan kosong).
+  bool get adaFilterAktif =>
+      _query.trim().isNotEmpty ||
+      _kategoriTerpilih != null ||
+      _genderTerpilih != null;
+
+  /// Kategori aroma yang ada di katalog termuat, urut abjad.
+  List<String> get daftarKategori {
+    final kategori = _items.map((p) => p.kategoriAroma).toSet().toList()
+      ..sort();
+    return kategori;
+  }
+
+  /// Gender yang ada di katalog termuat, urut abjad.
+  List<String> get daftarGender {
+    final gender = _items.map((p) => p.gender).toSet().toList()..sort();
+    return gender;
+  }
+
   int get jumlahFavorit => _favoritIds.length;
 
-  /// Parfum yang tampil setelah disaring kata pencarian (nama/brand).
+  /// Parfum yang tampil setelah disaring kata pencarian (nama/brand),
+  /// kategori aroma, dan gender yang terpilih.
   List<Parfum> get tampil {
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return _items;
-    return _items
-        .where(
-          (p) =>
-              p.nama.toLowerCase().contains(q) ||
-              p.brand.toLowerCase().contains(q),
-        )
-        .toList(growable: false);
+    return _items.where((p) {
+      final cocokQuery = q.isEmpty ||
+          p.nama.toLowerCase().contains(q) ||
+          p.brand.toLowerCase().contains(q);
+      final cocokKategori =
+          _kategoriTerpilih == null || p.kategoriAroma == _kategoriTerpilih;
+      final cocokGender =
+          _genderTerpilih == null || p.gender == _genderTerpilih;
+      return cocokQuery && cocokKategori && cocokGender;
+    }).toList(growable: false);
   }
 
   bool isFavorit(Parfum parfum) => _favoritIds.contains(parfum.id);
@@ -74,9 +105,49 @@ class KatalogProvider extends ChangeNotifier {
   }
 
   void setQuery(String value) {
+    _debounce?.cancel();
     if (_query == value) return;
     _query = value;
     notifyListeners();
+  }
+
+  /// Pencarian dengan debounce: saringan baru diterapkan setelah
+  /// pengguna berhenti mengetik selama [delay], supaya daftar tidak
+  /// menyaring ulang pada setiap ketikan.
+  void setQueryDebounced(
+    String value, {
+    Duration delay = const Duration(milliseconds: 350),
+  }) {
+    _debounce?.cancel();
+    _debounce = Timer(delay, () => setQuery(value));
+  }
+
+  void setKategori(String? kategori) {
+    if (_kategoriTerpilih == kategori) return;
+    _kategoriTerpilih = kategori;
+    notifyListeners();
+  }
+
+  void setGender(String? gender) {
+    if (_genderTerpilih == gender) return;
+    _genderTerpilih = gender;
+    notifyListeners();
+  }
+
+  /// Mengosongkan pencarian dan semua filter (tombol reset pada
+  /// keadaan kosong).
+  void resetFilter() {
+    _debounce?.cancel();
+    _query = '';
+    _kategoriTerpilih = null;
+    _genderTerpilih = null;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
   }
 
   void toggleTampilan() {

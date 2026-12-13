@@ -130,11 +130,76 @@ class _KatalogPageState extends State<KatalogPage> {
                   hintText: 'Cari nama atau brand parfum…',
                   prefixIcon: Icon(Icons.search_rounded),
                 ),
-                onChanged: katalog.setQuery,
+                onChanged: katalog.setQueryDebounced,
               ),
             ),
+          if (katalog.status == KatalogStatus.siap) _filterBar(katalog),
           Expanded(child: _body(katalog)),
           const IdentityFooter(),
+        ],
+      ),
+    );
+  }
+
+  /// Baris chip filter kategori aroma dan gender. Chip "Semua"
+  /// mengosongkan filter pada barisnya.
+  Widget _filterBar(KatalogProvider katalog) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _chipRow(
+          label: 'Kategori',
+          pilihan: katalog.daftarKategori,
+          terpilih: katalog.kategoriTerpilih,
+          onPilih: katalog.setKategori,
+        ),
+        _chipRow(
+          label: 'Gender',
+          pilihan: katalog.daftarGender,
+          terpilih: katalog.genderTerpilih,
+          onPilih: katalog.setGender,
+        ),
+      ],
+    );
+  }
+
+  Widget _chipRow({
+    required String label,
+    required List<String> pilihan,
+    required String? terpilih,
+    required ValueChanged<String?> onPilih,
+  }) {
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8, top: 7),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.navySoft,
+              ),
+            ),
+          ),
+          ChoiceChip(
+            label: const Text('Semua'),
+            selected: terpilih == null,
+            onSelected: (_) => onPilih(null),
+          ),
+          for (final item in pilihan)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: ChoiceChip(
+                label: Text(item),
+                selected: terpilih == item,
+                onSelected: (selected) => onPilih(selected ? item : null),
+              ),
+            ),
         ],
       ),
     );
@@ -187,10 +252,34 @@ class _KatalogPageState extends State<KatalogPage> {
       case KatalogStatus.siap:
         final items = katalog.tampil;
         if (items.isEmpty) {
-          return const Center(
-            child: Text(
-              'Tidak ada parfum yang cocok dengan pencarianmu.',
-              style: TextStyle(color: AppTheme.muted, fontSize: 13),
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.search_off_rounded,
+                    size: 48,
+                    color: AppTheme.navySoft,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Tidak ada parfum yang cocok dengan '
+                    'pencarian dan filtermu.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppTheme.muted, fontSize: 13),
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: () {
+                      _searchController.clear();
+                      katalog.resetFilter();
+                    },
+                    child: const Text('Reset Filter'),
+                  ),
+                ],
+              ),
             ),
           );
         }

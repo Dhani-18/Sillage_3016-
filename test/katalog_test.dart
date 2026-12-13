@@ -83,8 +83,7 @@ void main() {
     });
   });
 
-  testWidgets('login valid membuka katalog list dari provider',
-      (tester) async {
+  testWidgets('login valid membuka katalog list dari provider', (tester) async {
     await tester.pumpWidget(
       SillageApp(
         katalogProvider: KatalogProvider(service: _FakeService(contoh)),
@@ -120,6 +119,8 @@ void main() {
     await tester.tap(find.byIcon(Icons.search_rounded));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'sauvage');
+    // Pencarian memakai debounce 350 ms.
+    await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(find.text('Sauvage'), findsOneWidget);
     expect(find.text('Tobacco Vanille'), findsNothing);
