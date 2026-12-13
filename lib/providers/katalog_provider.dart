@@ -45,6 +45,11 @@ class KatalogProvider extends ChangeNotifier {
 
   bool isFavorit(Parfum parfum) => _favoritIds.contains(parfum.id);
 
+  /// Parfum favorit yang sudah termuat di katalog, urutan katalog.
+  List<Parfum> get favoritItems => _items
+      .where((parfum) => _favoritIds.contains(parfum.id))
+      .toList(growable: false);
+
   /// Memuat katalog dari API. Panggilan berikutnya tidak mengulang
   /// unduhan kecuali [paksa] (tombol coba lagi / tarik untuk refresh).
   Future<void> muat({bool paksa = false}) async {
@@ -84,5 +89,15 @@ class KatalogProvider extends ChangeNotifier {
       _favoritIds.add(parfum.id);
     }
     notifyListeners();
+  }
+
+  /// Menandai favorit (dipakai tombol Urungkan setelah swipe-to-delete).
+  void tambahFavorit(Parfum parfum) {
+    if (_favoritIds.add(parfum.id)) notifyListeners();
+  }
+
+  /// Menghapus dari favorit (swipe-to-delete dan menu tekan lama).
+  void hapusFavorit(Parfum parfum) {
+    if (_favoritIds.remove(parfum.id)) notifyListeners();
   }
 }

@@ -8,6 +8,7 @@ import '../widgets/identity_footer.dart';
 import '../widgets/parfum_image.dart';
 import '../widgets/sillage_logo.dart';
 import 'detail_parfum_page.dart';
+import 'favorit_page.dart';
 
 /// Halaman katalog parfum mengikuti struktur ResepKu: app bar berisi
 /// logo + cari + toggle grid/list + favorit + pengaturan, daftar item
@@ -93,7 +94,13 @@ class _KatalogPageState extends State<KatalogPage> {
               label: Text('${katalog.jumlahFavorit}'),
               child: const Icon(Icons.favorite_border_rounded),
             ),
-            onPressed: () => _comingSoon('Halaman favorit'),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const FavoritPage(),
+                ),
+              );
+            },
           ),
           IconButton(
             tooltip: 'Pengaturan',
