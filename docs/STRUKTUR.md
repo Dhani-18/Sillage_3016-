@@ -13,7 +13,7 @@ dengan penyesuaian kecil untuk katalog parfum dan identitas warna sendiri:
 | Detail: foto hero, porsi, bahan checklist, langkah | Detail parfum: foto hero, notes top/middle/base, deskripsi | Stepper porsi diganti pilihan ukuran ml; checklist bahan diganti piramida notes |
 | Menu ubah/hapus di detail | Sama | Untuk parfum lokal |
 | Pengaturan: mode gelap, grid, hapus favorit, akun, keluar | Sama | Mode gelap navy pekat |
-| Footer hitam NIM • nama | Footer navy NIM • nama | Warna mengikuti tema |
+| Footer hitam NIM • nama | Tanpa footer NIM/nama | Identitas proyek tetap di nama aplikasi "Sillage 3016" |
 
 Logo: jejak aroma (sillage) berupa pita navy membentuk huruf S yang
 melingkungi siluet botol parfum emas sampanye di atas latar krem —

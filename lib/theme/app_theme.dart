@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 ///
 /// Struktur halaman mengikuti pola referensi ResepKu (login/register
 /// bergaris bawah, katalog list/grid, detail hero, favorit, pengaturan,
-/// footer identitas), tetapi identitas warnanya khas Sillage: navy
+/// identitas proyek), tetapi identitas warnanya khas Sillage: navy
 /// sebagai warna utama, krem sebagai latar, emas tipis sebagai aksen —
 /// senada dengan logo jejak aroma berbentuk S.
 class AppTheme {

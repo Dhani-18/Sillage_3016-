@@ -19,7 +19,7 @@ class ParfumServiceException implements Exception {
 ///
 /// Data dibaca dari API buatan sendiri yang di-host di GitHub
 /// (`Dhani-18/parfum-api`): berkas `api/parfum.json` berisi daftar
-/// 25 parfum dan dibuka langsung sebagai JSON mentah lewat link raw,
+/// 50 parfum dan dibuka langsung sebagai JSON mentah lewat link raw,
 /// sesuai ketentuan link API proyek akhir.
 class ParfumService {
   ParfumService({http.Client? client}) : _client = client ?? http.Client();

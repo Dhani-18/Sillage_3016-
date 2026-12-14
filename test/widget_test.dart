@@ -5,7 +5,7 @@ import 'package:sillage_3016/main.dart';
 import 'helpers/fake_auth_service.dart';
 
 void main() {
-  testWidgets('halaman login tampil lengkap dengan footer identitas',
+  testWidgets('halaman login tampil lengkap',
       (tester) async {
     await tester.pumpWidget(SillageApp(authService: FakeAuthService()));
     await tester.pumpAndSettle();

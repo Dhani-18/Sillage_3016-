@@ -16,23 +16,23 @@ fitur wajib W1–W10).
 ## Tentang aplikasi
 
 Sillage adalah katalog parfum digital untuk orang yang ingin mengenal
-parfum sebelum membeli: jelajahi 25 parfum dari 23 brand (termasuk
+parfum sebelum membeli: jelajahi 50 parfum dari 37 brand (termasuk
 brand lokal Indonesia) berdasarkan kategori aroma dan gender, lihat
 piramida notes-nya (top, middle, dan base notes), konsentrasi, ukuran,
-harga contoh, stok, dan rating contoh, lalu simpan yang disukai
+harga contoh dan rating contoh, lalu simpan yang disukai
 sebagai favorit. Pengguna juga bisa menambahkan parfum lokal sendiri
 (tambah, ubah, hapus) yang tersimpan di perangkat.
 
 Struktur aplikasi mengikuti pola referensi ResepKu: halaman
 masuk/daftar, katalog tampilan list dan grid, halaman detail,
-favorit, tambah data lokal, dan halaman pengaturan, dengan footer
-identitas NIM dan nama di semua halaman. Tema visualnya sendiri:
-navy `#14264C`, putih krem `#FAF5EC`, dan emas sampanye `#C6A15B`,
+favorit, tambah data lokal, dan halaman pengaturan. Filter
+kategori aroma dan gender dibuka lewat satu tombol Filter.
+Tema visualnya sendiri: navy `#14264C`, putih krem `#FAF5EC`, dan emas sampanye `#C6A15B`,
 dengan logo jejak aroma (sillage) membentuk huruf S mengelilingi
 siluet botol parfum.
 
 Data katalog dibaca dari API JSON statis buatan sendiri yang di-host
-di GitHub (25 parfum, 8 kategori aroma). Autentikasi memakai Firebase
+di GitHub (50 parfum, 8 kategori aroma). Autentikasi memakai Firebase
 Authentication (email dan password, proyek Firebase `sillage-3016`).
 Favorit dan parfum lokal disimpan di SQLite; pengaturan tampilan
 (mode gelap dan tampilan grid) disimpan di shared_preferences.
@@ -50,7 +50,7 @@ Favorit dan parfum lokal disimpan di SQLite; pengaturan tampilan
 | W7 | Autentikasi Firebase | Registrasi, login, logout, dan lupa password email/password dengan Firebase Auth; pesan error Bahasa Indonesia; halaman utama hanya setelah login lewat `authStateChanges` | `lib/services/auth_service.dart`, `lib/widgets/auth_gate.dart`, `lib/firebase_options.dart` |
 | W8 | Pengujian | 47 test lulus (unit dan widget) memakai fake service, bukan jaringan atau Firebase asli; `flutter analyze` tanpa masalah | `test/`, `test/helpers/fake_auth_service.dart` |
 | W9 | APK rilis | Ikon launcher dari logo Sillage (termasuk adaptive icon), label "Sillage 3016", izin `INTERNET` di AndroidManifest utama, signing rilis kondisional dari `android/key.properties` (keystore tidak masuk Git) | `android/app/src/main/AndroidManifest.xml`, `android/app/build.gradle` |
-| W10 | Identitas proyek | Nama proyek `sillage_3016`, applicationId `dev.appmob.dhani.sillage_3016`, label di HP "Sillage 3016", footer identitas NIM dan nama | `pubspec.yaml`, `android/app/build.gradle`, `lib/widgets/identity_footer.dart` |
+| W10 | Identitas proyek | Nama proyek `sillage_3016`, applicationId `dev.appmob.dhani.sillage_3016`, label di HP "Sillage 3016" | `pubspec.yaml`, `android/app/build.gradle`, `android/app/src/main/AndroidManifest.xml` |
 
 Fitur bonus yang ikut terpenuhi: pencarian dan filter kategori dengan
 debounce 350 ms.
@@ -121,7 +121,7 @@ lib/
   providers/                state katalog/favorit dan pengaturan
   pages/                    masuk, daftar, katalog, detail, favorit,
                             form parfum lokal, pengaturan
-  widgets/                  logo, footer identitas, gambar parfum,
+  widgets/                  logo, gambar parfum,
                             gerbang authStateChanges
   theme/app_theme.dart      tema navy, krem, emas (terang dan gelap)
 test/                       unit dan widget test dengan fake service

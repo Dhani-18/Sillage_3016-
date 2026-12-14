@@ -14,7 +14,7 @@ import 'pengaturan_page.dart';
 /// Halaman katalog parfum mengikuti struktur ResepKu: app bar berisi
 /// logo + cari + toggle grid/list + favorit + pengaturan, daftar item
 /// foto network + nama + brand • konsentrasi • rating + ikon hati,
-/// tombol melayang "+", dan footer identitas navy.
+/// tombol melayang "+", dan tombol Filter.
 class KatalogPage extends StatefulWidget {
   const KatalogPage({super.key});
 
