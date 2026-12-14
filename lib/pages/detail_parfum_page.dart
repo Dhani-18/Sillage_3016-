@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../models/parfum.dart';
 import '../providers/katalog_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/identity_footer.dart';
 import '../widgets/parfum_image.dart';
 import 'form_parfum_lokal_page.dart';
 
@@ -327,7 +326,6 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
               ],
             ),
           ),
-          const IdentityFooter(),
         ],
       ),
     );

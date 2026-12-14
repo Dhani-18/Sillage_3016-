@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/identity_footer.dart';
 import '../widgets/sillage_logo.dart';
 import 'register_page.dart';
 
@@ -200,7 +199,6 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
             ),
-            const IdentityFooter(),
           ],
         ),
       ),

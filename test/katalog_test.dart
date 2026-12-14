@@ -112,7 +112,7 @@ void main() {
     expect(find.byIcon(Icons.add_rounded), findsOneWidget);
     expect(
       find.text('2411533016 • Abdullah Al Ramadhani'),
-      findsOneWidget,
+      findsNothing,
     );
 
     // Toggle grid/list dan pencarian bekerja dari app bar.

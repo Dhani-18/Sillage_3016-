@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../models/parfum.dart';
 import '../providers/katalog_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/identity_footer.dart';
 
 /// Form tambah/ubah parfum lokal buatan pengguna.
 ///
@@ -358,7 +357,6 @@ class _FormParfumLokalPageState extends State<FormParfumLokalPage> {
               ),
             ),
           ),
-          const IdentityFooter(),
         ],
       ),
     );

@@ -17,7 +17,7 @@ void main() {
     expect(find.text('Lupa password?'), findsOneWidget);
     expect(
       find.text('2411533016 • Abdullah Al Ramadhani'),
-      findsOneWidget,
+      findsNothing,
     );
   });
 
@@ -45,7 +45,7 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Daftar'), findsOneWidget);
     expect(
       find.text('2411533016 • Abdullah Al Ramadhani'),
-      findsOneWidget,
+      findsNothing,
     );
   });
 }

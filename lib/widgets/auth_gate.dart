@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../pages/katalog_page.dart';
 import '../pages/login_page.dart';
 import '../services/auth_service.dart';
-import 'identity_footer.dart';
 import 'sillage_logo.dart';
 
 /// Gerbang autentikasi Sillage (W7).
@@ -40,7 +39,6 @@ class AuthGate extends StatelessWidget {
                     ),
                   ),
                 ),
-                IdentityFooter(),
               ],
             ),
           );
@@ -61,7 +59,6 @@ class AuthGate extends StatelessWidget {
                     ),
                   ),
                 ),
-                IdentityFooter(),
               ],
             ),
           );

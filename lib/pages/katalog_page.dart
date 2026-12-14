@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../models/parfum.dart';
 import '../providers/katalog_provider.dart';
 import '../theme/app_theme.dart';
-import '../widgets/identity_footer.dart';
 import '../widgets/parfum_image.dart';
 import '../widgets/sillage_logo.dart';
 import 'detail_parfum_page.dart';
@@ -169,7 +168,6 @@ class _KatalogPageState extends State<KatalogPage> {
             ),
           if (katalog.status == KatalogStatus.siap) _filterBar(katalog),
           Expanded(child: _body(katalog)),
-          const IdentityFooter(),
         ],
       ),
     );

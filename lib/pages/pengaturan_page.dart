@@ -6,7 +6,6 @@ import '../providers/pengaturan_provider.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_gate.dart';
-import '../widgets/identity_footer.dart';
 import '../widgets/sillage_logo.dart';
 
 /// Halaman pengaturan dan profil Sillage.
@@ -246,7 +245,6 @@ class PengaturanPage extends StatelessWidget {
               ],
             ),
           ),
-          const IdentityFooter(),
         ],
       ),
     );

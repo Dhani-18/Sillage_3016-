@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
-import '../widgets/identity_footer.dart';
 import '../widgets/sillage_logo.dart';
 
 /// Halaman buat akun Sillage, mengikuti pola referensi ResepKu.
@@ -195,7 +194,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
               ),
             ),
-            const IdentityFooter(),
           ],
         ),
       ),
