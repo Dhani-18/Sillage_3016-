@@ -12,7 +12,9 @@ import 'detail_parfum_page.dart';
 ///
 /// State favorit berasal dari [KatalogProvider] yang sama dengan katalog
 /// dan detail, jadi menandai/menghapus di satu halaman langsung terlihat
-/// di halaman lain. Item bisa digeser untuk menghapus (swipe-to-delete,
+/// di halaman lain. Favorit disimpan permanen di SQLite (tabel
+/// `favorit`), jadi daftar ini tetap terisi setelah aplikasi ditutup
+/// dan dibuka lagi. Item bisa digeser untuk menghapus (swipe-to-delete,
 /// [Dismissible]) dengan tombol Urungkan, atau ditekan lama untuk menu
 /// lihat detail / hapus dari favorit. Ketuk item membuka detail dengan
 /// animasi Hero foto yang sama seperti dari katalog.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../models/parfum.dart';
+import '../services/local_database.dart';
 import '../services/parfum_service.dart';
 
 /// Keadaan muat katalog untuk ditampilkan halaman katalog.
@@ -12,13 +13,18 @@ enum KatalogStatus { awal, memuat, siap, gagal }
 /// debounce, filter kategori aroma dan gender, tampilan list/grid,
 /// dan tanda favorit.
 ///
-/// Favorit di tahap ini masih di memori; penyimpanan permanen
-/// (SQLite) menyusul pada tahap data lokal.
+/// Favorit disimpan permanen di SQLite lewat [FavoritStore] (tabel
+/// `favorit` pada `LocalDatabase`), jadi tetap ada setelah aplikasi
+/// ditutup dan dibuka lagi. Di memori, favorit dipegang sebagai peta
+/// id -> parfum supaya halaman favorit bisa menampilkan salinan
+/// datanya walaupun katalog dari API belum termuat.
 class KatalogProvider extends ChangeNotifier {
-  KatalogProvider({ParfumService? service})
-      : _service = service ?? ParfumService();
+  KatalogProvider({ParfumService? service, FavoritStore? favoritStore})
+      : _service = service ?? ParfumService(),
+        _favoritStore = favoritStore ?? LocalDatabase();
 
   final ParfumService _service;
+  final FavoritStore _favoritStore;
 
   KatalogStatus _status = KatalogStatus.awal;
   List<Parfum> _items = const [];
@@ -28,7 +34,8 @@ class KatalogProvider extends ChangeNotifier {
   String? _genderTerpilih;
   Timer? _debounce;
   bool _gridView = false;
-  final Set<int> _favoritIds = <int>{};
+  final Map<int, Parfum> _favorit = <int, Parfum>{};
+  bool _favoritDimuat = false;
 
   KatalogStatus get status => _status;
   String? get errorMessage => _errorMessage;
@@ -56,7 +63,7 @@ class KatalogProvider extends ChangeNotifier {
     return gender;
   }
 
-  int get jumlahFavorit => _favoritIds.length;
+  int get jumlahFavorit => _favorit.length;
 
   /// Parfum yang tampil setelah disaring kata pencarian (nama/brand),
   /// kategori aroma, dan gender yang terpilih.
@@ -74,12 +81,10 @@ class KatalogProvider extends ChangeNotifier {
     }).toList(growable: false);
   }
 
-  bool isFavorit(Parfum parfum) => _favoritIds.contains(parfum.id);
+  bool isFavorit(Parfum parfum) => _favorit.containsKey(parfum.id);
 
-  /// Parfum favorit yang sudah termuat di katalog, urutan katalog.
-  List<Parfum> get favoritItems => _items
-      .where((parfum) => _favoritIds.contains(parfum.id))
-      .toList(growable: false);
+  /// Parfum favorit tersimpan, urut waktu ditambahkan.
+  List<Parfum> get favoritItems => _favorit.values.toList(growable: false);
 
   /// Memuat katalog dari API. Panggilan berikutnya tidak mengulang
   /// unduhan kecuali [paksa] (tombol coba lagi / tarik untuk refresh).
@@ -90,6 +95,8 @@ class KatalogProvider extends ChangeNotifier {
     _status = KatalogStatus.memuat;
     _errorMessage = null;
     notifyListeners();
+
+    await _muatFavorit();
 
     try {
       _items = await _service.fetchKatalog();
@@ -155,20 +162,55 @@ class KatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleFavorit(Parfum parfum) {
-    if (!_favoritIds.remove(parfum.id)) {
-      _favoritIds.add(parfum.id);
+  /// Memuat favorit dari SQLite sekali saja. Kegagalan membaca basis
+  /// data lokal tidak menggagalkan katalog: favorit mulai dari kosong
+  /// dan dicoba lagi pada pemuatan berikutnya.
+  Future<void> _muatFavorit() async {
+    if (_favoritDimuat) return;
+    try {
+      final tersimpan = await _favoritStore.muatFavorit();
+      for (final parfum in tersimpan) {
+        _favorit[parfum.id] = parfum;
+      }
+      _favoritDimuat = true;
+    } on Object {
+      // Basis data lokal tidak tersedia (mis. pengujian tanpa plugin);
+      // katalog tetap jalan, favorit sesi ini dipegang di memori.
     }
-    notifyListeners();
+  }
+
+  /// Menandai/menghapus favorit dan menyimpannya ke SQLite.
+  ///
+  /// Tampilan diperbarui lebih dulu (optimistis) supaya ketukan hati
+  /// terasa langsung; penulisan ke basis data menyusul.
+  Future<void> toggleFavorit(Parfum parfum) async {
+    if (_favorit.containsKey(parfum.id)) {
+      await hapusFavorit(parfum);
+    } else {
+      await tambahFavorit(parfum);
+    }
   }
 
   /// Menandai favorit (dipakai tombol Urungkan setelah swipe-to-delete).
-  void tambahFavorit(Parfum parfum) {
-    if (_favoritIds.add(parfum.id)) notifyListeners();
+  Future<void> tambahFavorit(Parfum parfum) async {
+    if (_favorit.containsKey(parfum.id)) return;
+    _favorit[parfum.id] = parfum;
+    notifyListeners();
+    try {
+      await _favoritStore.simpanFavorit(parfum);
+    } on Object {
+      // Gagal menulis ke SQLite: tanda favorit tetap berlaku sesi ini.
+    }
   }
 
   /// Menghapus dari favorit (swipe-to-delete dan menu tekan lama).
-  void hapusFavorit(Parfum parfum) {
-    if (_favoritIds.remove(parfum.id)) notifyListeners();
+  Future<void> hapusFavorit(Parfum parfum) async {
+    if (_favorit.remove(parfum.id) == null) return;
+    notifyListeners();
+    try {
+      await _favoritStore.hapusFavorit(parfum.id);
+    } on Object {
+      // Gagal menghapus dari SQLite: penghapusan tetap berlaku sesi ini.
+    }
   }
 }
