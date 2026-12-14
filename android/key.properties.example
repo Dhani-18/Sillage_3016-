@@ -1,0 +1,8 @@
+# Salin berkas ini menjadi android/key.properties lalu isi dengan
+# keystore milik sendiri. Berkas aslinya tidak boleh masuk Git.
+# storeFile dihitung dari folder android/app, jadi ../ berarti
+# keystore berada di folder android/.
+storePassword=GANTI_PASSWORD_KEYSTORE
+keyPassword=GANTI_PASSWORD_KUNCI
+keyAlias=upload
+storeFile=../upload-keystore.jks
