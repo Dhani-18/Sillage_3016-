@@ -43,7 +43,15 @@ class Parfum {
     );
   }
 
+  /// Id parfum lokal (buatan pengguna, tersimpan di SQLite) diberi
+  /// offset ini dari id barisnya supaya tidak bertabrakan dengan id
+  /// parfum dari API (1-25).
+  static const int idLokalOffset = 1000000;
+
   final int id;
+
+  /// Apakah parfum ini buatan pengguna (lokal), bukan dari API.
+  bool get isLokal => id >= idLokalOffset;
   final String nama;
   final String brand;
   final String kategoriAroma;

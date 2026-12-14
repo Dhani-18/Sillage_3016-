@@ -6,6 +6,7 @@ import '../providers/katalog_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/identity_footer.dart';
 import '../widgets/parfum_image.dart';
+import 'form_parfum_lokal_page.dart';
 
 /// Halaman detail satu parfum.
 ///
@@ -27,30 +28,78 @@ class DetailParfumPage extends StatefulWidget {
 }
 
 class _DetailParfumPageState extends State<DetailParfumPage> {
+  late Parfum _parfum = widget.parfum;
   late int _ukuranTerpilih = widget.parfum.ukuranMl;
 
   /// Pilihan ukuran botol; ukuran asli dari API selalu ikut ditampilkan.
   List<int> get _pilihanUkuran {
-    final ukuran = <int>{30, 50, 75, 100, widget.parfum.ukuranMl}.toList()
-      ..sort();
+    final ukuran = <int>{30, 50, 75, 100, _parfum.ukuranMl}.toList()..sort();
     return ukuran;
   }
 
   /// Harga contoh untuk ukuran terpilih, diskalakan sebanding dari
   /// harga contoh ukuran asli di API.
   int get _hargaTerpilih {
-    final parfum = widget.parfum;
+    final parfum = _parfum;
     if (parfum.ukuranMl <= 0) return parfum.hargaContohRupiah;
     return (parfum.hargaContohRupiah * _ukuranTerpilih / parfum.ukuranMl)
         .round();
   }
 
   String get _hargaTerpilihFormatted =>
-      widget.parfum.copyWith(hargaContohRupiah: _hargaTerpilih).hargaFormatted;
+      _parfum.copyWith(hargaContohRupiah: _hargaTerpilih).hargaFormatted;
+
+  Future<void> _ubahParfumLokal() async {
+    final hasil = await Navigator.of(context).push<Parfum>(
+      MaterialPageRoute<Parfum>(
+        builder: (_) => FormParfumLokalPage(parfum: _parfum),
+      ),
+    );
+    if (hasil == null || !mounted) return;
+    setState(() {
+      _parfum = hasil;
+      _ukuranTerpilih = hasil.ukuranMl;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('${hasil.nama} berhasil diperbarui')),
+    );
+  }
+
+  Future<void> _hapusParfumLokal() async {
+    final katalog = context.read<KatalogProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final setuju = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hapus parfum lokal?'),
+        content: Text(
+          '${_parfum.nama} akan dihapus dari katalog lokal. '
+          'Tindakan ini tidak bisa diurungkan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+    if (setuju != true) return;
+    await katalog.hapusParfumLokal(_parfum);
+    navigator.pop();
+    messenger.showSnackBar(
+      SnackBar(content: Text('${_parfum.nama} dihapus dari katalog lokal')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final parfum = widget.parfum;
+    final parfum = _parfum;
     final katalog = context.watch<KatalogProvider>();
     final favorit = katalog.isFavorit(parfum);
 
@@ -58,6 +107,35 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
       appBar: AppBar(
         title: const Text('Detail Parfum'),
         actions: [
+          if (parfum.isLokal)
+            PopupMenuButton<String>(
+              tooltip: 'Menu parfum lokal',
+              onSelected: (pilihan) {
+                if (pilihan == 'ubah') {
+                  _ubahParfumLokal();
+                } else if (pilihan == 'hapus') {
+                  _hapusParfumLokal();
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem<String>(
+                  value: 'ubah',
+                  child: ListTile(
+                    leading: Icon(Icons.edit_outlined),
+                    title: Text('Ubah Parfum Lokal'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'hapus',
+                  child: ListTile(
+                    leading: Icon(Icons.delete_outline_rounded),
+                    title: Text('Hapus Parfum Lokal'),
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
           IconButton(
             tooltip: favorit ? 'Hapus dari favorit' : 'Tandai favorit',
             icon: Icon(
@@ -111,6 +189,8 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
                     _chip(Icons.spa_outlined, parfum.kategoriAroma),
                     _chip(Icons.water_drop_outlined, parfum.konsentrasi),
                     _chip(Icons.person_outline_rounded, parfum.gender),
+                    if (parfum.isLokal)
+                      _chip(Icons.phone_android_outlined, 'Parfum Lokal'),
                   ],
                 ),
                 const SizedBox(height: 16),

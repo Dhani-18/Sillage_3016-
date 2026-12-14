@@ -67,7 +67,7 @@ void main() {
 
   test('skema basis data lokal jelas nama dan versinya', () {
     expect(LocalDatabase.namaDatabase, 'sillage_3016.db');
-    expect(LocalDatabase.versiDatabase, 1);
+    expect(LocalDatabase.versiDatabase, 2);
     expect(LocalDatabase.tabelFavorit, 'favorit');
   });
 

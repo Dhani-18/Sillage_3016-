@@ -22,9 +22,27 @@ abstract class FavoritStore {
   Future<void> hapusSemuaFavorit();
 }
 
+/// Kontrak penyimpanan parfum lokal buatan pengguna (CRUD).
+abstract class ParfumLokalStore {
+  /// Seluruh parfum lokal tersimpan, terbaru lebih dulu.
+  Future<List<Parfum>> muatParfumLokal();
+
+  /// Menambah parfum lokal baru; mengembalikan parfum tersimpan
+  /// lengkap dengan id lokalnya.
+  Future<Parfum> tambahParfumLokal(Parfum parfum);
+
+  /// Memperbarui parfum lokal yang sudah ada.
+  Future<void> ubahParfumLokal(Parfum parfum);
+
+  /// Menghapus parfum lokal berdasarkan id lokalnya.
+  Future<void> hapusParfumLokal(int parfumId);
+}
+
 /// Basis data lokal Sillage 3016 berbasis SQLite (sqflite).
 ///
-/// Berkas: `sillage_3016.db`, versi skema 1.
+/// Berkas: `sillage_3016.db`, versi skema 2 (versi 1: tabel `favorit`;
+/// versi 2 menambah tabel `parfum_lokal` lewat `onUpgrade`, data
+/// favorit lama tidak hilang).
 ///
 /// Tabel `favorit` menyimpan salinan lengkap data parfum yang ditandai
 /// favorit, bukan hanya id-nya, supaya halaman favorit tetap bisa
@@ -49,12 +67,18 @@ abstract class FavoritStore {
 /// | deskripsi            | TEXT    | deskripsi parfum                 |
 /// | foto                 | TEXT    | URL foto parfum                  |
 /// | ditambahkan_pada     | TEXT    | waktu favorit ditambahkan (ISO)  |
-class LocalDatabase implements FavoritStore {
+///
+/// Tabel `parfum_lokal` menyimpan parfum buatan pengguna dengan kolom
+/// yang sama seperti `favorit`, tetapi kuncinya `id INTEGER PRIMARY KEY
+/// AUTOINCREMENT` dan cap waktunya `dibuat_pada`/`diubah_pada`. Id yang
+/// dipakai aplikasi adalah `Parfum.idLokalOffset + id` baris.
+class LocalDatabase implements FavoritStore, ParfumLokalStore {
   LocalDatabase();
 
   static const String namaDatabase = 'sillage_3016.db';
-  static const int versiDatabase = 1;
+  static const int versiDatabase = 2;
   static const String tabelFavorit = 'favorit';
+  static const String tabelParfumLokal = 'parfum_lokal';
 
   Database? _database;
 
@@ -66,26 +90,13 @@ class LocalDatabase implements FavoritStore {
       p.join(folder, namaDatabase),
       version: versiDatabase,
       onCreate: (db, version) async {
-        await db.execute('''
-          CREATE TABLE $tabelFavorit (
-            parfum_id INTEGER PRIMARY KEY,
-            nama TEXT NOT NULL,
-            brand TEXT NOT NULL,
-            kategori_aroma TEXT NOT NULL,
-            konsentrasi TEXT NOT NULL,
-            gender TEXT NOT NULL,
-            ukuran_ml INTEGER NOT NULL,
-            harga_contoh_rupiah INTEGER NOT NULL,
-            stok INTEGER NOT NULL,
-            rating_contoh REAL NOT NULL,
-            top_notes TEXT NOT NULL,
-            middle_notes TEXT NOT NULL,
-            base_notes TEXT NOT NULL,
-            deskripsi TEXT NOT NULL,
-            foto TEXT NOT NULL,
-            ditambahkan_pada TEXT NOT NULL
-          )
-        ''');
+        await _buatTabelFavorit(db);
+        await _buatTabelParfumLokal(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _buatTabelParfumLokal(db);
+        }
       },
     );
     _database = database;
@@ -109,20 +120,7 @@ class LocalDatabase implements FavoritStore {
       tabelFavorit,
       <String, Object?>{
         'parfum_id': parfum.id,
-        'nama': parfum.nama,
-        'brand': parfum.brand,
-        'kategori_aroma': parfum.kategoriAroma,
-        'konsentrasi': parfum.konsentrasi,
-        'gender': parfum.gender,
-        'ukuran_ml': parfum.ukuranMl,
-        'harga_contoh_rupiah': parfum.hargaContohRupiah,
-        'stok': parfum.stok,
-        'rating_contoh': parfum.ratingContoh,
-        'top_notes': parfum.topNotes,
-        'middle_notes': parfum.middleNotes,
-        'base_notes': parfum.baseNotes,
-        'deskripsi': parfum.deskripsi,
-        'foto': parfum.foto,
+        ..._barisParfum(parfum),
         'ditambahkan_pada': DateTime.now().toIso8601String(),
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
@@ -143,6 +141,125 @@ class LocalDatabase implements FavoritStore {
   Future<void> hapusSemuaFavorit() async {
     final db = await _db;
     await db.delete(tabelFavorit);
+  }
+
+  static Future<void> _buatTabelFavorit(Database db) async {
+    await db.execute('''
+      CREATE TABLE $tabelFavorit (
+        parfum_id INTEGER PRIMARY KEY,
+        nama TEXT NOT NULL,
+        brand TEXT NOT NULL,
+        kategori_aroma TEXT NOT NULL,
+        konsentrasi TEXT NOT NULL,
+        gender TEXT NOT NULL,
+        ukuran_ml INTEGER NOT NULL,
+        harga_contoh_rupiah INTEGER NOT NULL,
+        stok INTEGER NOT NULL,
+        rating_contoh REAL NOT NULL,
+        top_notes TEXT NOT NULL,
+        middle_notes TEXT NOT NULL,
+        base_notes TEXT NOT NULL,
+        deskripsi TEXT NOT NULL,
+        foto TEXT NOT NULL,
+        ditambahkan_pada TEXT NOT NULL
+      )
+    ''');
+  }
+
+  static Future<void> _buatTabelParfumLokal(Database db) async {
+    await db.execute('''
+      CREATE TABLE $tabelParfumLokal (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        nama TEXT NOT NULL,
+        brand TEXT NOT NULL,
+        kategori_aroma TEXT NOT NULL,
+        konsentrasi TEXT NOT NULL,
+        gender TEXT NOT NULL,
+        ukuran_ml INTEGER NOT NULL,
+        harga_contoh_rupiah INTEGER NOT NULL,
+        stok INTEGER NOT NULL,
+        rating_contoh REAL NOT NULL,
+        top_notes TEXT NOT NULL,
+        middle_notes TEXT NOT NULL,
+        base_notes TEXT NOT NULL,
+        deskripsi TEXT NOT NULL,
+        foto TEXT NOT NULL,
+        dibuat_pada TEXT NOT NULL,
+        diubah_pada TEXT NOT NULL
+      )
+    ''');
+  }
+
+  Map<String, Object?> _barisParfum(Parfum parfum) {
+    return <String, Object?>{
+      'nama': parfum.nama,
+      'brand': parfum.brand,
+      'kategori_aroma': parfum.kategoriAroma,
+      'konsentrasi': parfum.konsentrasi,
+      'gender': parfum.gender,
+      'ukuran_ml': parfum.ukuranMl,
+      'harga_contoh_rupiah': parfum.hargaContohRupiah,
+      'stok': parfum.stok,
+      'rating_contoh': parfum.ratingContoh,
+      'top_notes': parfum.topNotes,
+      'middle_notes': parfum.middleNotes,
+      'base_notes': parfum.baseNotes,
+      'deskripsi': parfum.deskripsi,
+      'foto': parfum.foto,
+    };
+  }
+
+  @override
+  Future<List<Parfum>> muatParfumLokal() async {
+    final db = await _db;
+    final rows = await db.query(
+      tabelParfumLokal,
+      orderBy: 'dibuat_pada DESC, id DESC',
+    );
+    return rows
+        .map(
+          (row) => Parfum.fromJson(<String, dynamic>{
+            ...row,
+            'id': Parfum.idLokalOffset + (row['id'] as int),
+          }),
+        )
+        .toList(growable: false);
+  }
+
+  @override
+  Future<Parfum> tambahParfumLokal(Parfum parfum) async {
+    final db = await _db;
+    final sekarang = DateTime.now().toIso8601String();
+    final rowId = await db.insert(tabelParfumLokal, <String, Object?>{
+      ..._barisParfum(parfum),
+      'dibuat_pada': sekarang,
+      'diubah_pada': sekarang,
+    });
+    return parfum.copyWith(id: Parfum.idLokalOffset + rowId);
+  }
+
+  @override
+  Future<void> ubahParfumLokal(Parfum parfum) async {
+    final db = await _db;
+    await db.update(
+      tabelParfumLokal,
+      <String, Object?>{
+        ..._barisParfum(parfum),
+        'diubah_pada': DateTime.now().toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [parfum.id - Parfum.idLokalOffset],
+    );
+  }
+
+  @override
+  Future<void> hapusParfumLokal(int parfumId) async {
+    final db = await _db;
+    await db.delete(
+      tabelParfumLokal,
+      where: 'id = ?',
+      whereArgs: [parfumId - Parfum.idLokalOffset],
+    );
   }
 
   Parfum _parfumDariBaris(Map<String, Object?> row) {

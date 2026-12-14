@@ -19,19 +19,39 @@ enum KatalogStatus { awal, memuat, siap, gagal }
 /// ditutup dan dibuka lagi. Di memori, favorit dipegang sebagai peta
 /// id -> parfum supaya halaman favorit bisa menampilkan salinan
 /// datanya walaupun katalog dari API belum termuat.
+///
+/// Parfum lokal buatan pengguna (CRUD, tabel `parfum_lokal` di SQLite
+/// yang sama) menyatu di katalog: tampil lebih dulu sebelum parfum
+/// dari API, ikut pencarian dan filter, dan bisa difavoritkan.
 class KatalogProvider extends ChangeNotifier {
-  KatalogProvider({ParfumService? service, FavoritStore? favoritStore})
-      : _service = service ?? ParfumService(),
-        _favoritStore = favoritStore ?? LocalDatabase();
+  KatalogProvider({
+    ParfumService? service,
+    FavoritStore? favoritStore,
+    ParfumLokalStore? parfumLokalStore,
+  })  : _service = service ?? ParfumService(),
+        _favoritStore = favoritStore ?? LocalDatabase(),
+        _parfumLokalStore = parfumLokalStore ??
+            (favoritStore is ParfumLokalStore
+                ? favoritStore as ParfumLokalStore
+                : LocalDatabase());
 
   /// Kunci shared_preferences untuk pilihan tampilan grid katalog.
   static const String kunciTampilanGrid = 'tampilan_grid';
 
   final ParfumService _service;
   final FavoritStore _favoritStore;
+  final ParfumLokalStore _parfumLokalStore;
 
   KatalogStatus _status = KatalogStatus.awal;
   List<Parfum> _items = const [];
+  List<Parfum> _parfumLokal = const [];
+  bool _parfumLokalDimuat = false;
+
+  /// Seluruh parfum yang dikenal katalog: lokal lebih dulu, lalu API.
+  List<Parfum> get _semua => [..._parfumLokal, ..._items];
+
+  /// Parfum lokal buatan pengguna yang tersimpan.
+  List<Parfum> get parfumLokal => List.unmodifiable(_parfumLokal);
   String? _errorMessage;
   String _query = '';
   String? _kategoriTerpilih;
@@ -56,14 +76,14 @@ class KatalogProvider extends ChangeNotifier {
 
   /// Kategori aroma yang ada di katalog termuat, urut abjad.
   List<String> get daftarKategori {
-    final kategori = _items.map((p) => p.kategoriAroma).toSet().toList()
+    final kategori = _semua.map((p) => p.kategoriAroma).toSet().toList()
       ..sort();
     return kategori;
   }
 
   /// Gender yang ada di katalog termuat, urut abjad.
   List<String> get daftarGender {
-    final gender = _items.map((p) => p.gender).toSet().toList()..sort();
+    final gender = _semua.map((p) => p.gender).toSet().toList()..sort();
     return gender;
   }
 
@@ -73,7 +93,7 @@ class KatalogProvider extends ChangeNotifier {
   /// kategori aroma, dan gender yang terpilih.
   List<Parfum> get tampil {
     final q = _query.trim().toLowerCase();
-    return _items.where((p) {
+    return _semua.where((p) {
       final cocokQuery = q.isEmpty ||
           p.nama.toLowerCase().contains(q) ||
           p.brand.toLowerCase().contains(q);
@@ -101,6 +121,7 @@ class KatalogProvider extends ChangeNotifier {
     notifyListeners();
 
     await _muatFavorit();
+    await _muatParfumLokal();
     // Pilihan grid dimuat tanpa memblokir katalog; tampilan menyusul
     // berubah begitu preferensinya terbaca.
     _muatTampilanGrid();
@@ -245,6 +266,65 @@ class KatalogProvider extends ChangeNotifier {
     } on Object {
       // Gagal menghapus dari SQLite: penghapusan tetap berlaku sesi ini.
     }
+  }
+
+  /// Memuat parfum lokal dari SQLite sekali saja; kegagalan membaca
+  /// tidak menggagalkan katalog dari API.
+  Future<void> _muatParfumLokal() async {
+    if (_parfumLokalDimuat) return;
+    try {
+      _parfumLokal = await _parfumLokalStore.muatParfumLokal();
+      _parfumLokalDimuat = true;
+    } on Object {
+      // Basis data lokal tidak tersedia (mis. pengujian tanpa plugin).
+    }
+  }
+
+  /// Menambah parfum lokal baru (form tambah): tersimpan di SQLite
+  /// lalu langsung tampil di katalog. Melempar kesalahan penyimpanan
+  /// supaya form bisa memberi tahu pengguna.
+  Future<Parfum> tambahParfumLokal(Parfum draft) async {
+    final tersimpan = await _parfumLokalStore.tambahParfumLokal(draft);
+    _parfumLokal = [tersimpan, ..._parfumLokal];
+    notifyListeners();
+    return tersimpan;
+  }
+
+  /// Memperbarui parfum lokal (form ubah). Salinan di favorit ikut
+  /// diperbarui supaya halaman favorit tidak menampilkan data lama.
+  Future<void> ubahParfumLokal(Parfum parfum) async {
+    await _parfumLokalStore.ubahParfumLokal(parfum);
+    _parfumLokal = [
+      for (final item in _parfumLokal)
+        if (item.id == parfum.id) parfum else item,
+    ];
+    if (_favorit.containsKey(parfum.id)) {
+      _favorit[parfum.id] = parfum;
+      try {
+        await _favoritStore.simpanFavorit(parfum);
+      } on Object {
+        // Salinan favorit di memori sudah diperbarui.
+      }
+    }
+    notifyListeners();
+  }
+
+  /// Menghapus parfum lokal dari katalog dan SQLite. Bila parfum itu
+  /// favorit, tanda favoritnya ikut dihapus.
+  Future<void> hapusParfumLokal(Parfum parfum) async {
+    await _parfumLokalStore.hapusParfumLokal(parfum.id);
+    _parfumLokal = [
+      for (final item in _parfumLokal)
+        if (item.id != parfum.id) item,
+    ];
+    if (_favorit.remove(parfum.id) != null) {
+      try {
+        await _favoritStore.hapusFavorit(parfum.id);
+      } on Object {
+        // Tanda favorit di memori sudah dihapus.
+      }
+    }
+    notifyListeners();
   }
 
   /// Menghapus seluruh favorit dari memori dan SQLite

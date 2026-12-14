@@ -8,6 +8,7 @@ import '../widgets/identity_footer.dart';
 import '../widgets/parfum_image.dart';
 import '../widgets/sillage_logo.dart';
 import 'detail_parfum_page.dart';
+import 'form_parfum_lokal_page.dart';
 import 'favorit_page.dart';
 import 'pengaturan_page.dart';
 
@@ -48,9 +49,35 @@ class _KatalogPageState extends State<KatalogPage> {
     );
   }
 
-  void _comingSoon(String fitur) {
+  Future<void> _tambahParfumLokal() async {
+    final tersimpan = await Navigator.of(context).push<Parfum>(
+      MaterialPageRoute<Parfum>(
+        builder: (_) => const FormParfumLokalPage(),
+      ),
+    );
+    if (tersimpan == null || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$fitur menyusul pada tahap berikutnya')),
+      SnackBar(
+        content: Text('${tersimpan.nama} ditambahkan ke katalog lokal'),
+      ),
+    );
+  }
+
+  Widget _badgeLokal() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppTheme.gold,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Text(
+        'Lokal',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          color: AppTheme.navyDark,
+        ),
+      ),
     );
   }
 
@@ -120,7 +147,7 @@ class _KatalogPageState extends State<KatalogPage> {
         padding: const EdgeInsets.only(bottom: 44),
         child: FloatingActionButton(
           tooltip: 'Tambah parfum lokal',
-          onPressed: () => _comingSoon('Form tambah parfum lokal'),
+          onPressed: _tambahParfumLokal,
           child: const Icon(Icons.add_rounded),
         ),
       ),
@@ -348,13 +375,22 @@ class _KatalogPageState extends State<KatalogPage> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          '${parfum.hargaFormatted} • ${parfum.ukuranMl} ml',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: context.teksAksen,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              '${parfum.hargaFormatted} • '
+                              '${parfum.ukuranMl} ml',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: context.teksAksen,
+                              ),
+                            ),
+                            if (parfum.isLokal) ...[
+                              const SizedBox(width: 8),
+                              _badgeLokal(),
+                            ],
+                          ],
                         ),
                       ],
                     ),
@@ -409,6 +445,8 @@ class _KatalogPageState extends State<KatalogPage> {
                         tag: DetailParfumPage.heroTag(parfum),
                         child: ParfumImage(url: parfum.foto),
                       ),
+                      if (parfum.isLokal)
+                        Positioned(top: 8, left: 8, child: _badgeLokal()),
                       Positioned(
                         top: 4,
                         right: 4,
