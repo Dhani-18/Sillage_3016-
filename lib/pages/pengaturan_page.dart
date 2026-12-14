@@ -3,18 +3,19 @@ import 'package:provider/provider.dart';
 
 import '../providers/katalog_provider.dart';
 import '../providers/pengaturan_provider.dart';
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/auth_gate.dart';
 import '../widgets/identity_footer.dart';
 import '../widgets/sillage_logo.dart';
-import 'login_page.dart';
 
 /// Halaman pengaturan dan profil Sillage.
 ///
 /// Isinya mengikuti pola halaman pengaturan ResepKu: kepala profil,
 /// pilihan tampilan (mode gelap navy dan tampilan grid katalog, keduanya
 /// disimpan dengan shared_preferences), pengelolaan favorit (hapus
-/// semua favorit dari SQLite), informasi akun, dan tombol keluar yang
-/// kembali ke halaman masuk.
+/// semua favorit dari SQLite), informasi akun Firebase yang sedang
+/// masuk, dan tombol keluar yang mengakhiri sesi Firebase Auth.
 class PengaturanPage extends StatelessWidget {
   const PengaturanPage({super.key});
 
@@ -49,14 +50,17 @@ class PengaturanPage extends StatelessWidget {
   }
 
   void _infoAkun(BuildContext context) {
+    final user = context.read<AuthService>().currentUser;
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Akun Sillage'),
-        content: const Text(
-          'Kamu masuk sebagai pengguna Sillage 3016. '
-          'Akun terhubung Firebase Authentication pada tahap '
-          'autentikasi berikutnya.',
+        content: Text(
+          user == null
+              ? 'Belum ada akun yang masuk.'
+              : 'Masuk sebagai ${user.namaTampil}\n${user.email}\n\n'
+                  'Akun terhubung dengan Firebase Authentication '
+                  '(email dan password).',
         ),
         actions: [
           TextButton(
@@ -90,8 +94,20 @@ class PengaturanPage extends StatelessWidget {
       ),
     );
     if (setuju != true || !context.mounted) return;
+    try {
+      await context.read<AuthService>().keluar();
+    } on AuthException catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.pesan)),
+      );
+      return;
+    }
+    if (!context.mounted) return;
+    // Sesi berakhir: authStateChanges mengeluarkan null dan AuthGate
+    // menampilkan halaman masuk lagi.
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+      MaterialPageRoute<void>(builder: (_) => const AuthGate()),
       (route) => false,
     );
   }
@@ -100,6 +116,7 @@ class PengaturanPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final pengaturan = context.watch<PengaturanProvider>();
     final katalog = context.watch<KatalogProvider>();
+    final user = context.read<AuthService>().currentUser;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Pengaturan')),
@@ -121,7 +138,7 @@ class PengaturanPage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Pengguna Sillage',
+                                user?.namaTampil ?? 'Pengguna Sillage',
                                 style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
@@ -130,7 +147,7 @@ class PengaturanPage extends StatelessWidget {
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                'Katalog parfum Sillage 3016',
+                                user?.email ?? 'Katalog parfum Sillage 3016',
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: context.teksSekunder,
@@ -203,7 +220,8 @@ class PengaturanPage extends StatelessWidget {
                       ListTile(
                         leading: const Icon(Icons.person_outline_rounded),
                         title: const Text('Informasi Akun'),
-                        subtitle: const Text('Akun pengguna Sillage 3016'),
+                        subtitle:
+                            Text(user?.email ?? 'Akun pengguna Sillage 3016'),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _infoAkun(context),
                       ),

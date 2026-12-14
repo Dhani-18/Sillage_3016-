@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/identity_footer.dart';
 import '../widgets/sillage_logo.dart';
@@ -18,6 +20,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _passwordVisible = false;
+  bool _memproses = false;
 
   @override
   void dispose() {
@@ -58,14 +61,27 @@ class _RegisterPageState extends State<RegisterPage> {
     return null;
   }
 
-  void _onRegister() {
-    if (!_formKey.currentState!.validate()) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content:
-            Text('Pendaftaran Firebase akan dihubungkan pada tahap berikutnya'),
-      ),
-    );
+  Future<void> _onRegister() async {
+    if (_memproses || !_formKey.currentState!.validate()) return;
+    setState(() => _memproses = true);
+    try {
+      await context.read<AuthService>().daftar(
+            nama: _nameController.text,
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
+      if (!mounted) return;
+      // Pendaftaran Firebase langsung membuat sesi masuk; kembali ke
+      // akar supaya AuthGate menampilkan katalog.
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.pesan)),
+      );
+    } finally {
+      if (mounted) setState(() => _memproses = false);
+    }
   }
 
   @override
@@ -153,8 +169,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                       const SizedBox(height: 28),
                       FilledButton(
-                        onPressed: _onRegister,
-                        child: const Text('Daftar'),
+                        onPressed: _memproses ? null : _onRegister,
+                        child: Text(_memproses ? 'Memproses...' : 'Daftar'),
                       ),
                       const SizedBox(height: 16),
                       Row(

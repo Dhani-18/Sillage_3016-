@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sillage_3016/main.dart';
 
+import 'helpers/fake_auth_service.dart';
+
 void main() {
   testWidgets('halaman login tampil lengkap dengan footer identitas',
       (tester) async {
-    await tester.pumpWidget(const SillageApp());
+    await tester.pumpWidget(SillageApp(authService: FakeAuthService()));
+    await tester.pumpAndSettle();
 
     expect(find.text('Masuk ke Sillage'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Email'), findsOneWidget);
@@ -20,7 +23,8 @@ void main() {
 
   testWidgets('validasi login menolak email dan password kosong',
       (tester) async {
-    await tester.pumpWidget(const SillageApp());
+    await tester.pumpWidget(SillageApp(authService: FakeAuthService()));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pump();
@@ -30,7 +34,8 @@ void main() {
   });
 
   testWidgets('navigasi ke halaman register bekerja', (tester) async {
-    await tester.pumpWidget(const SillageApp());
+    await tester.pumpWidget(SillageApp(authService: FakeAuthService()));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Daftar'));
     await tester.pumpAndSettle();

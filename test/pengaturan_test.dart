@@ -7,8 +7,11 @@ import 'package:sillage_3016/pages/pengaturan_page.dart';
 import 'package:sillage_3016/providers/katalog_provider.dart';
 import 'package:sillage_3016/providers/pengaturan_provider.dart';
 import 'package:sillage_3016/services/local_database.dart';
+import 'package:sillage_3016/services/auth_service.dart';
 import 'package:sillage_3016/services/parfum_service.dart';
 import 'package:sillage_3016/theme/app_theme.dart';
+
+import 'helpers/fake_auth_service.dart';
 
 Parfum _parfum(int id, String nama, String brand) {
   return Parfum(
@@ -117,6 +120,9 @@ void main() {
     final pengaturan = PengaturanProvider();
     await tester.pump();
 
+    final auth = FakeAuthService(
+      penggunaAwal: FakeAuthService.penggunaContoh,
+    );
     await tester.pumpWidget(
       MultiProvider(
         providers: [
@@ -124,6 +130,7 @@ void main() {
           ChangeNotifierProvider<PengaturanProvider>.value(
             value: pengaturan,
           ),
+          Provider<AuthService>.value(value: auth),
         ],
         child: MaterialApp(
           theme: AppTheme.light(),
@@ -135,7 +142,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pengaturan'), findsOneWidget);
-    expect(find.text('Pengguna Sillage'), findsOneWidget);
+    expect(find.text('Dhani Uji'), findsOneWidget);
+    expect(find.text('dhani@example.com'), findsWidgets);
     expect(find.text('Mode Gelap'), findsOneWidget);
     expect(find.text('Tampilan Grid'), findsOneWidget);
     expect(find.text('Hapus Semua Favorit'), findsOneWidget);
@@ -165,5 +173,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
     await tester.pumpAndSettle();
     expect(find.text('Masuk ke Sillage'), findsOneWidget);
+    expect(auth.jumlahKeluar, 1);
+    expect(auth.currentUser, isNull);
   });
 }

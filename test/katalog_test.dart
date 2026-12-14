@@ -5,6 +5,8 @@ import 'package:sillage_3016/models/parfum.dart';
 import 'package:sillage_3016/providers/katalog_provider.dart';
 import 'package:sillage_3016/services/parfum_service.dart';
 
+import 'helpers/fake_auth_service.dart';
+
 Parfum _parfum(int id, String nama, String brand) {
   return Parfum(
     id: id,
@@ -87,8 +89,10 @@ void main() {
     await tester.pumpWidget(
       SillageApp(
         katalogProvider: KatalogProvider(service: _FakeService(contoh)),
+        authService: FakeAuthService(),
       ),
     );
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Email'),
@@ -96,7 +100,7 @@ void main() {
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Password'),
-      'rahasia',
+      'Rahasia123',
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();
@@ -131,8 +135,10 @@ void main() {
     await tester.pumpWidget(
       SillageApp(
         katalogProvider: KatalogProvider(service: _GagalService()),
+        authService: FakeAuthService(),
       ),
     );
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Email'),
@@ -140,7 +146,7 @@ void main() {
     );
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Password'),
-      'rahasia',
+      'Rahasia123',
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Masuk'));
     await tester.pumpAndSettle();

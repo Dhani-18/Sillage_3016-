@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "241644673049",
+    "project_id": "sillage-3016",
+    "storage_bucket": "sillage-3016.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:241644673049:android:0b66f564575b5569413288",
+        "android_client_info": {
+          "package_name": "dev.appmob.dhani.sillage_3016"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBmFuHK-Mu4KeLxSNqW2wKJkl2YPNTMUSM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

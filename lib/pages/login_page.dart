@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/identity_footer.dart';
 import '../widgets/sillage_logo.dart';
-import 'katalog_page.dart';
 import 'register_page.dart';
 
 /// Halaman masuk Sillage, mengikuti pola referensi ResepKu:
@@ -20,6 +21,7 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _passwordVisible = false;
+  bool _memproses = false;
 
   @override
   void dispose() {
@@ -41,21 +43,50 @@ class _LoginPageState extends State<LoginPage> {
     return null;
   }
 
-  void _onLogin() {
-    if (!_formKey.currentState!.validate()) return;
-    // Autentikasi Firebase menyusul; untuk tahap katalog ini, form yang
-    // valid langsung membuka katalog parfum.
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const KatalogPage()),
-    );
+  Future<void> _onLogin() async {
+    if (_memproses || !_formKey.currentState!.validate()) return;
+    setState(() => _memproses = true);
+    try {
+      await context.read<AuthService>().masuk(
+            email: _emailController.text,
+            password: _passwordController.text,
+          );
+      // Berhasil: AuthGate mendengar authStateChanges dan mengganti
+      // halaman ini dengan katalog, jadi tidak perlu navigasi manual.
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.pesan)),
+      );
+    } finally {
+      if (mounted) setState(() => _memproses = false);
+    }
   }
 
-  void _onForgotPassword() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fitur lupa password menyusul bersama Firebase Auth'),
-      ),
-    );
+  Future<void> _onForgotPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || _validateEmail(email) != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Isi emailmu dulu, lalu ketuk Lupa password lagi'),
+        ),
+      );
+      return;
+    }
+    try {
+      await context.read<AuthService>().kirimEmailResetPassword(email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Email reset password dikirim ke $email'),
+        ),
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.pesan)),
+      );
+    }
   }
 
   @override
@@ -137,8 +168,8 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: _onLogin,
-                        child: const Text('Masuk'),
+                        onPressed: _memproses ? null : _onLogin,
+                        child: Text(_memproses ? 'Memproses...' : 'Masuk'),
                       ),
                       const SizedBox(height: 16),
                       Row(
