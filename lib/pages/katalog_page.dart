@@ -173,67 +173,152 @@ class _KatalogPageState extends State<KatalogPage> {
     );
   }
 
-  /// Baris chip filter kategori aroma dan gender. Chip "Semua"
-  /// mengosongkan filter pada barisnya.
+  /// Satu tombol Filter di bawah app bar supaya bagian atas tidak
+  /// ramai. Ketuk tombolnya untuk membuka pilihan kategori aroma
+  /// dan gender; filter yang aktif ditampilkan sebagai ringkasan
+  /// di samping tombol.
   Widget _filterBar(KatalogProvider katalog) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _chipRow(
-          label: 'Kategori',
-          pilihan: katalog.daftarKategori,
-          terpilih: katalog.kategoriTerpilih,
-          onPilih: katalog.setKategori,
-        ),
-        _chipRow(
-          label: 'Gender',
-          pilihan: katalog.daftarGender,
-          terpilih: katalog.genderTerpilih,
-          onPilih: katalog.setGender,
-        ),
-      ],
+    final aktif = <String>[
+      if (katalog.kategoriTerpilih != null) katalog.kategoriTerpilih!,
+      if (katalog.genderTerpilih != null) katalog.genderTerpilih!,
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Row(
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => _bukaFilter(katalog),
+            icon: const Icon(Icons.tune_rounded, size: 18),
+            label: Text(
+              aktif.isEmpty ? 'Filter' : 'Filter (${aktif.length})',
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              aktif.isEmpty ? 'Semua parfum' : aktif.join(' \u2022 '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 13,
+                color: context.teksSekunder,
+              ),
+            ),
+          ),
+          if (aktif.isNotEmpty)
+            TextButton(
+              onPressed: katalog.resetFilter,
+              child: const Text('Reset'),
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _chipRow({
+  /// Lembar bawah berisi pilihan filter kategori aroma dan gender.
+  /// Chip "Semua" mengosongkan filter pada kelompoknya.
+  Future<void> _bukaFilter(KatalogProvider katalog) {
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final provider = sheetContext.watch<KatalogProvider>();
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Filter Parfum',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: sheetContext.teksUtama,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _grupFilter(
+                    sheetContext,
+                    label: 'Kategori Aroma',
+                    pilihan: provider.daftarKategori,
+                    terpilih: provider.kategoriTerpilih,
+                    onPilih: provider.setKategori,
+                  ),
+                  const SizedBox(height: 16),
+                  _grupFilter(
+                    sheetContext,
+                    label: 'Gender',
+                    pilihan: provider.daftarGender,
+                    terpilih: provider.genderTerpilih,
+                    onPilih: provider.setGender,
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: provider.resetFilter,
+                          child: const Text('Reset'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          child: const Text('Selesai'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _grupFilter(
+    BuildContext sheetContext, {
     required String label,
     required List<String> pilihan,
     required String? terpilih,
     required ValueChanged<String?> onPilih,
   }) {
-    return SizedBox(
-      height: 44,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 8, top: 7),
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: context.teksAksen,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: sheetContext.teksAksen,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            ChoiceChip(
+              label: const Text('Semua'),
+              selected: terpilih == null,
+              onSelected: (_) => onPilih(null),
             ),
-          ),
-          ChoiceChip(
-            label: const Text('Semua'),
-            selected: terpilih == null,
-            onSelected: (_) => onPilih(null),
-          ),
-          for (final item in pilihan)
-            Padding(
-              padding: const EdgeInsets.only(left: 8),
-              child: ChoiceChip(
+            for (final item in pilihan)
+              ChoiceChip(
                 label: Text(item),
                 selected: terpilih == item,
                 onSelected: (selected) => onPilih(selected ? item : null),
               ),
-            ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 

@@ -60,7 +60,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Rp4.200.000 • 50 ml'), findsOneWidget);
-      expect(find.text('Stok 8'), findsOneWidget);
+      expect(find.text('Stok 8'), findsNothing);
 
       // Pilihan ukuran mengganti harga lewat AnimatedSwitcher.
       await tester.tap(find.widgetWithText(ChoiceChip, '100 ml'));

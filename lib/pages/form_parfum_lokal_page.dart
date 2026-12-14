@@ -47,7 +47,6 @@ class _FormParfumLokalPageState extends State<FormParfumLokalPage> {
   late final TextEditingController _brand;
   late final TextEditingController _ukuranMl;
   late final TextEditingController _harga;
-  late final TextEditingController _stok;
   late final TextEditingController _rating;
   late final TextEditingController _topNotes;
   late final TextEditingController _middleNotes;
@@ -69,7 +68,6 @@ class _FormParfumLokalPageState extends State<FormParfumLokalPage> {
     _brand = TextEditingController(text: parfum?.brand ?? '');
     _ukuranMl = TextEditingController(text: '${parfum?.ukuranMl ?? 50}');
     _harga = TextEditingController(text: '${parfum?.hargaContohRupiah ?? 0}');
-    _stok = TextEditingController(text: '${parfum?.stok ?? 0}');
     _rating = TextEditingController(
       text: (parfum?.ratingContoh ?? 0).toStringAsFixed(1),
     );
@@ -103,7 +101,6 @@ class _FormParfumLokalPageState extends State<FormParfumLokalPage> {
       _brand,
       _ukuranMl,
       _harga,
-      _stok,
       _rating,
       _topNotes,
       _middleNotes,
@@ -153,7 +150,7 @@ class _FormParfumLokalPageState extends State<FormParfumLokalPage> {
       gender: _gender,
       ukuranMl: int.parse(_ukuranMl.text.trim()),
       hargaContohRupiah: int.parse(_harga.text.trim()),
-      stok: int.parse(_stok.text.trim()),
+      stok: widget.parfum?.stok ?? 0,
       ratingContoh: double.parse(_rating.text.trim().replaceAll(',', '.')),
       topNotes: _topNotes.text.trim(),
       middleNotes: _middleNotes.text.trim(),
@@ -261,17 +258,6 @@ class _FormParfumLokalPageState extends State<FormParfumLokalPage> {
                           ),
                           validator: (value) =>
                               _angka(value, 'Ukuran', bolehNol: false),
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: TextFormField(
-                          controller: _stok,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Stok',
-                          ),
-                          validator: (value) => _angka(value, 'Stok'),
                         ),
                       ),
                     ],

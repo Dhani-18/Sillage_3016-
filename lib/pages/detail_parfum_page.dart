@@ -209,22 +209,6 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
                         color: context.teksUtama,
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Icon(
-                      parfum.stok > 0
-                          ? Icons.inventory_2_outlined
-                          : Icons.remove_shopping_cart_outlined,
-                      color: context.teksAksen,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      parfum.stok > 0 ? 'Stok ${parfum.stok}' : 'Stok habis',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: context.teksSekunder,
-                      ),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 20),

@@ -97,7 +97,7 @@ void main() {
   });
 
   testWidgets(
-    'chip filter menyaring, keadaan kosong punya tombol reset',
+    'tombol filter menyaring, keadaan kosong punya tombol reset',
     (tester) async {
       final provider = await providerSiap();
       await tester.pumpWidget(
@@ -111,13 +111,22 @@ void main() {
       expect(find.text('Tobacco Vanille'), findsOneWidget);
       expect(find.text('Sauvage'), findsOneWidget);
 
+      // Pilihan filter dibuka lewat tombol Filter.
+      await tester.tap(find.text('Filter'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Fresh'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Selesai'));
       await tester.pumpAndSettle();
       expect(find.text('Sauvage'), findsOneWidget);
       expect(find.text('Tobacco Vanille'), findsNothing);
 
       // Kombinasi Fresh + Wanita tidak punya hasil: keadaan kosong.
+      await tester.tap(find.text('Filter (1)'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ChoiceChip, 'Wanita'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Selesai'));
       await tester.pumpAndSettle();
       expect(
         find.textContaining('Tidak ada parfum yang cocok'),
