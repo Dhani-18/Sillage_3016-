@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- W9: katalog parfum dan foto dibaca dari API GitHub, dan
+         Firebase Auth membutuhkan jaringan, termasuk pada build
+         release (manifest debug/profile saja tidak cukup). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Sillage 3016"
         android:name="${applicationName}"
