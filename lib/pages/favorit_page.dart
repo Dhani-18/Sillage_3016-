@@ -85,25 +85,25 @@ class FavoritPage extends StatelessWidget {
         children: [
           Expanded(
             child: items.isEmpty
-                ? const Center(
+                ? Center(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 32),
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
                             Icons.favorite_border_rounded,
                             size: 48,
-                            color: AppTheme.navySoft,
+                            color: context.teksAksen,
                           ),
-                          SizedBox(height: 16),
+                          const SizedBox(height: 16),
                           Text(
                             'Belum ada parfum favorit.\n'
                             'Ketuk ikon hati di katalog atau detail '
                             'untuk menyimpannya di sini.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: AppTheme.muted,
+                              color: context.teksSekunder,
                               fontSize: 13,
                               height: 1.5,
                             ),
@@ -165,10 +165,10 @@ class FavoritPage extends StatelessWidget {
                                           parfum.nama,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.w700,
-                                            color: AppTheme.ink,
+                                            color: context.teksUtama,
                                           ),
                                         ),
                                         const SizedBox(height: 3),
@@ -176,19 +176,19 @@ class FavoritPage extends StatelessWidget {
                                           parfum.ringkasan,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
-                                            color: AppTheme.muted,
+                                            color: context.teksSekunder,
                                           ),
                                         ),
                                         const SizedBox(height: 6),
                                         Text(
                                           '${parfum.hargaFormatted} • '
                                           '${parfum.ukuranMl} ml',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
-                                            color: AppTheme.navySoft,
+                                            color: context.teksAksen,
                                           ),
                                         ),
                                       ],

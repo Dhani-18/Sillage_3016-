@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/parfum.dart';
 import '../services/local_database.dart';
@@ -22,6 +23,9 @@ class KatalogProvider extends ChangeNotifier {
   KatalogProvider({ParfumService? service, FavoritStore? favoritStore})
       : _service = service ?? ParfumService(),
         _favoritStore = favoritStore ?? LocalDatabase();
+
+  /// Kunci shared_preferences untuk pilihan tampilan grid katalog.
+  static const String kunciTampilanGrid = 'tampilan_grid';
 
   final ParfumService _service;
   final FavoritStore _favoritStore;
@@ -97,6 +101,9 @@ class KatalogProvider extends ChangeNotifier {
     notifyListeners();
 
     await _muatFavorit();
+    // Pilihan grid dimuat tanpa memblokir katalog; tampilan menyusul
+    // berubah begitu preferensinya terbaca.
+    _muatTampilanGrid();
 
     try {
       _items = await _service.fetchKatalog();
@@ -157,10 +164,36 @@ class KatalogProvider extends ChangeNotifier {
     super.dispose();
   }
 
-  void toggleTampilan() {
-    _gridView = !_gridView;
-    notifyListeners();
+  /// Memuat pilihan tampilan grid dari shared_preferences.
+  Future<void> _muatTampilanGrid() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final tersimpan = prefs.getBool(kunciTampilanGrid);
+      if (tersimpan != null && tersimpan != _gridView) {
+        _gridView = tersimpan;
+        notifyListeners();
+      }
+    } on Object {
+      // shared_preferences tidak tersedia: pakai tampilan list bawaan.
+    }
   }
+
+  /// Mengganti tampilan katalog list/grid dan menyimpan pilihannya
+  /// dengan shared_preferences, jadi tetap sama setelah aplikasi
+  /// ditutup dan dibuka lagi.
+  Future<void> setGridView(bool grid) async {
+    if (_gridView == grid) return;
+    _gridView = grid;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(kunciTampilanGrid, grid);
+    } on Object {
+      // Gagal menyimpan: pilihan tetap berlaku selama sesi ini.
+    }
+  }
+
+  Future<void> toggleTampilan() => setGridView(!_gridView);
 
   /// Memuat favorit dari SQLite sekali saja. Kegagalan membaca basis
   /// data lokal tidak menggagalkan katalog: favorit mulai dari kosong
@@ -209,6 +242,19 @@ class KatalogProvider extends ChangeNotifier {
     notifyListeners();
     try {
       await _favoritStore.hapusFavorit(parfum.id);
+    } on Object {
+      // Gagal menghapus dari SQLite: penghapusan tetap berlaku sesi ini.
+    }
+  }
+
+  /// Menghapus seluruh favorit dari memori dan SQLite
+  /// (tombol Hapus Semua Favorit di halaman pengaturan).
+  Future<void> hapusSemuaFavorit() async {
+    if (_favorit.isEmpty) return;
+    _favorit.clear();
+    notifyListeners();
+    try {
+      await _favoritStore.hapusSemuaFavorit();
     } on Object {
       // Gagal menghapus dari SQLite: penghapusan tetap berlaku sesi ini.
     }

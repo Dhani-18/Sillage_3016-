@@ -75,20 +75,21 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(height: 64),
                       const Center(child: SillageLogo()),
                       const SizedBox(height: 24),
-                      const Text(
+                      Text(
                         'Masuk ke Sillage',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.ink,
+                          color: context.teksUtama,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Katalog parfum untuk menemukan aroma khasmu',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: AppTheme.muted),
+                        style: TextStyle(
+                            fontSize: 13, color: context.teksSekunder),
                       ),
                       const SizedBox(height: 40),
                       TextFormField(
@@ -143,11 +144,11 @@ class _LoginPageState extends State<LoginPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
+                          Text(
                             'Belum punya akun?',
                             style: TextStyle(
                               fontSize: 13,
-                              color: AppTheme.muted,
+                              color: context.teksSekunder,
                             ),
                           ),
                           TextButton(

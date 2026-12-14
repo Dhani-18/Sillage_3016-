@@ -17,6 +17,9 @@ abstract class FavoritStore {
 
   /// Menghapus satu parfum favorit berdasarkan id-nya.
   Future<void> hapusFavorit(int parfumId);
+
+  /// Menghapus seluruh parfum favorit tersimpan.
+  Future<void> hapusSemuaFavorit();
 }
 
 /// Basis data lokal Sillage 3016 berbasis SQLite (sqflite).
@@ -134,6 +137,12 @@ class LocalDatabase implements FavoritStore {
       where: 'parfum_id = ?',
       whereArgs: [parfumId],
     );
+  }
+
+  @override
+  Future<void> hapusSemuaFavorit() async {
+    final db = await _db;
+    await db.delete(tabelFavorit);
   }
 
   Parfum _parfumDariBaris(Map<String, Object?> row) {

@@ -85,20 +85,21 @@ class _RegisterPageState extends State<RegisterPage> {
                       const SizedBox(height: 48),
                       const Center(child: SillageLogo()),
                       const SizedBox(height: 24),
-                      const Text(
+                      Text(
                         'Buat akun Sillage',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.ink,
+                          color: context.teksUtama,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Daftar untuk menyimpan parfum favoritmu',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 13, color: AppTheme.muted),
+                        style: TextStyle(
+                            fontSize: 13, color: context.teksSekunder),
                       ),
                       const SizedBox(height: 40),
                       TextFormField(
@@ -159,11 +160,11 @@ class _RegisterPageState extends State<RegisterPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
+                          Text(
                             'Sudah punya akun?',
                             style: TextStyle(
                               fontSize: 13,
-                              color: AppTheme.muted,
+                              color: context.teksSekunder,
                             ),
                           ),
                           TextButton(

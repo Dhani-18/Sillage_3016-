@@ -9,6 +9,7 @@ import '../widgets/parfum_image.dart';
 import '../widgets/sillage_logo.dart';
 import 'detail_parfum_page.dart';
 import 'favorit_page.dart';
+import 'pengaturan_page.dart';
 
 /// Halaman katalog parfum mengikuti struktur ResepKu: app bar berisi
 /// logo + cari + toggle grid/list + favorit + pengaturan, daftar item
@@ -105,7 +106,13 @@ class _KatalogPageState extends State<KatalogPage> {
           IconButton(
             tooltip: 'Pengaturan',
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () => _comingSoon('Halaman pengaturan'),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const PengaturanPage(),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -179,10 +186,10 @@ class _KatalogPageState extends State<KatalogPage> {
             padding: const EdgeInsets.only(right: 8, top: 7),
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.navySoft,
+                color: context.teksAksen,
               ),
             ),
           ),
@@ -209,15 +216,15 @@ class _KatalogPageState extends State<KatalogPage> {
     switch (katalog.status) {
       case KatalogStatus.awal:
       case KatalogStatus.memuat:
-        return const Center(
+        return Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(color: AppTheme.navy),
-              SizedBox(height: 16),
+              CircularProgressIndicator(color: context.teksHarga),
+              const SizedBox(height: 16),
               Text(
                 'Memuat katalog parfum…',
-                style: TextStyle(color: AppTheme.muted, fontSize: 13),
+                style: TextStyle(color: context.teksSekunder, fontSize: 13),
               ),
             ],
           ),
@@ -229,16 +236,16 @@ class _KatalogPageState extends State<KatalogPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.cloud_off_outlined,
                   size: 48,
-                  color: AppTheme.navySoft,
+                  color: context.teksAksen,
                 ),
                 const SizedBox(height: 16),
                 Text(
                   katalog.errorMessage ?? 'Katalog gagal dimuat.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppTheme.muted, fontSize: 13),
+                  style: TextStyle(color: context.teksSekunder, fontSize: 13),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
@@ -258,17 +265,17 @@ class _KatalogPageState extends State<KatalogPage> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.search_off_rounded,
                     size: 48,
-                    color: AppTheme.navySoft,
+                    color: context.teksAksen,
                   ),
                   const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Tidak ada parfum yang cocok dengan '
                     'pencarian dan filtermu.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.muted, fontSize: 13),
+                    style: TextStyle(color: context.teksSekunder, fontSize: 13),
                   ),
                   const SizedBox(height: 20),
                   FilledButton(
@@ -284,7 +291,7 @@ class _KatalogPageState extends State<KatalogPage> {
           );
         }
         return RefreshIndicator(
-          color: AppTheme.navy,
+          color: context.teksHarga,
           onRefresh: () => katalog.muat(paksa: true),
           child:
               katalog.gridView ? _grid(katalog, items) : _list(katalog, items),
@@ -324,10 +331,10 @@ class _KatalogPageState extends State<KatalogPage> {
                           parfum.nama,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.ink,
+                            color: context.teksUtama,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -335,18 +342,18 @@ class _KatalogPageState extends State<KatalogPage> {
                           parfum.ringkasan,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: AppTheme.muted,
+                            color: context.teksSekunder,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           '${parfum.hargaFormatted} • ${parfum.ukuranMl} ml',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.navySoft,
+                            color: context.teksAksen,
                           ),
                         ),
                       ],
@@ -362,7 +369,7 @@ class _KatalogPageState extends State<KatalogPage> {
                           : Icons.favorite_border_rounded,
                       color: katalog.isFavorit(parfum)
                           ? AppTheme.gold
-                          : AppTheme.muted,
+                          : context.teksSekunder,
                     ),
                     onPressed: () => katalog.toggleFavorit(parfum),
                   ),
@@ -435,10 +442,10 @@ class _KatalogPageState extends State<KatalogPage> {
                         parfum.nama,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.ink,
+                          color: context.teksUtama,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -446,9 +453,9 @@ class _KatalogPageState extends State<KatalogPage> {
                         parfum.ringkasan,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: AppTheme.muted,
+                          color: context.teksSekunder,
                         ),
                       ),
                     ],

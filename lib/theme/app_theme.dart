@@ -163,6 +163,67 @@ class AppTheme {
         backgroundColor: gold,
         foregroundColor: navyDark,
       ),
+      inputDecorationTheme: const InputDecorationTheme(
+        labelStyle: TextStyle(color: Color(0xFFB9C2D6), fontSize: 14),
+        hintStyle: TextStyle(color: Color(0xFF8E99B3)),
+        prefixIconColor: goldLight,
+        suffixIconColor: Color(0xFFB9C2D6),
+        enabledBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: navySoft),
+        ),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: gold, width: 1.6),
+        ),
+        errorBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFFF2B8B5)),
+        ),
+        focusedErrorBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFFF2B8B5), width: 1.6),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: goldLight,
+          textStyle: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: navy,
+        contentTextStyle: const TextStyle(
+          fontFamily: 'Poppins',
+          color: cream,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+        ),
+      ),
     );
   }
+}
+
+/// Warna teks yang menyesuaikan mode terang/gelap.
+///
+/// Halaman memakai getter ini (bukan warna tetap) supaya teks tetap
+/// terbaca saat mode gelap navy aktif: teks utama menjadi krem, teks
+/// aksen dan harga menjadi emas muda.
+extension AppThemeColors on BuildContext {
+  bool get _modeGelap => Theme.of(this).brightness == Brightness.dark;
+
+  /// Teks utama: tinta navy di mode terang, krem di mode gelap.
+  Color get teksUtama => _modeGelap ? AppTheme.cream : AppTheme.ink;
+
+  /// Teks pendukung: abu kebiruan yang cukup kontras di kedua mode.
+  Color get teksSekunder =>
+      _modeGelap ? const Color(0xFFB9C2D6) : AppTheme.muted;
+
+  /// Teks/ikon aksen: navy lembut di mode terang, emas muda di gelap.
+  Color get teksAksen => _modeGelap ? AppTheme.goldLight : AppTheme.navySoft;
+
+  /// Teks harga/judul kuat: navy di mode terang, emas muda di gelap.
+  Color get teksHarga => _modeGelap ? AppTheme.goldLight : AppTheme.navy;
 }

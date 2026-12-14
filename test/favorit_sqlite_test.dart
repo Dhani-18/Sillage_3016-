@@ -52,6 +52,11 @@ class _FakeFavoritStore implements FavoritStore {
   Future<void> hapusFavorit(int parfumId) async {
     _tersimpan.remove(parfumId);
   }
+
+  @override
+  Future<void> hapusSemuaFavorit() async {
+    _tersimpan.clear();
+  }
 }
 
 void main() {

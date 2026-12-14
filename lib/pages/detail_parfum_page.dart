@@ -88,19 +88,19 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
                 const SizedBox(height: 20),
                 Text(
                   parfum.nama,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.ink,
+                    color: context.teksUtama,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   parfum.brand,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    color: AppTheme.navySoft,
+                    color: context.teksAksen,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -124,10 +124,10 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
                     const SizedBox(width: 4),
                     Text(
                       parfum.ratingContoh.toStringAsFixed(1),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: AppTheme.ink,
+                        color: context.teksUtama,
                       ),
                     ),
                     const SizedBox(width: 16),
@@ -135,26 +135,26 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
                       parfum.stok > 0
                           ? Icons.inventory_2_outlined
                           : Icons.remove_shopping_cart_outlined,
-                      color: AppTheme.navySoft,
+                      color: context.teksAksen,
                       size: 18,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       parfum.stok > 0 ? 'Stok ${parfum.stok}' : 'Stok habis',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: AppTheme.muted,
+                        color: context.teksSekunder,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Pilihan Ukuran',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.ink,
+                    color: context.teksUtama,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -188,44 +188,44 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       '$_hargaTerpilihFormatted • $_ukuranTerpilih ml',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.navy,
+                        color: context.teksHarga,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'Harga contoh untuk katalog, bukan harga resmi brand.',
-                  style: TextStyle(fontSize: 11, color: AppTheme.muted),
+                  style: TextStyle(fontSize: 11, color: context.teksSekunder),
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Deskripsi',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.ink,
+                    color: context.teksUtama,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   parfum.deskripsi,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     height: 1.5,
-                    color: AppTheme.muted,
+                    color: context.teksSekunder,
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
+                Text(
                   'Piramida Notes',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.ink,
+                    color: context.teksUtama,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -254,11 +254,14 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
   }
 
   Widget _chip(IconData icon, String label) {
+    final gelap = Theme.of(context).brightness == Brightness.dark;
     return Chip(
-      avatar: Icon(icon, size: 16, color: AppTheme.navySoft),
+      avatar: Icon(icon, size: 16, color: context.teksAksen),
       label: Text(label),
-      labelStyle: const TextStyle(fontSize: 12, color: AppTheme.navy),
-      backgroundColor: AppTheme.creamDark.withOpacity(0.55),
+      labelStyle: TextStyle(fontSize: 12, color: context.teksHarga),
+      backgroundColor: gelap
+          ? AppTheme.navySoft.withOpacity(0.55)
+          : AppTheme.creamDark.withOpacity(0.55),
       side: BorderSide.none,
       visualDensity: VisualDensity.compact,
     );
@@ -285,17 +288,17 @@ class _DetailParfumPageState extends State<DetailParfumPage> {
               children: [
                 Text(
                   judul,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.ink,
+                    color: context.teksUtama,
                   ),
                 ),
                 Text(
                   isi,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.muted,
+                    color: context.teksSekunder,
                   ),
                 ),
               ],
