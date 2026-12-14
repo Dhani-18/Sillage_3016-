@@ -44,7 +44,7 @@ class AppTheme {
           color: navy,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -136,7 +136,7 @@ class AppTheme {
           color: cream,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: navy,
         elevation: 0,
         shape: RoundedRectangleBorder(
